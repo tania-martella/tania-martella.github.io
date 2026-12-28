@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Setup – Active Directory Domain Controller (Windows Server 2022) + Windows 10 Client</title>
+    <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+    <header>        <h1>Setup – Active Directory Domain Controller</h1>
+
+        <section>
+            <h2>Lab Environment</h2>
+<ul>
+    <li><strong>Domain Controller:</strong> Windows Server 2022</li>
+    <li><strong>Client:</strong> Windows 10 Pro (Domain-joined)</li>
+    <li><strong>Domain:</strong> MYDOMAIN.local</li>
+    <li><strong>Network Setup:</strong> Dual NIC (Internal Network + External Network)</li>
+</ul>
+</section>
+</header>
+
+     <main>
+        <p class="subtitle lab-title">Lab 1: Active Directory Domain Controller Deployment</p>
+        <section>
+            <h2>Objective</h2>
+            <p>
+                This lab demonstrates the complete setup of an Active Directory 
+                environment, including the configuration of a Windows Server 2022 Domain Controller and the domain join of a Windows 10 Pro client.
+            </p>
+        </section>
+              
+        
+
+<!-- ==================== PHASE 1 ==================== -->
+ <br>
+<h3>1. Network Configuration on the Domain Controller</h3>
+<!-- English: 1. Network Configuration on the Domain Controller -->
+
+<p>In VirtualBox, two network adapters are configured for the Domain Controller:</p>
+<ul>
+    <li><strong>Adapter 1:</strong> Bridged Adapter (Internet access)</li>
+    <li><strong>Adapter 2:</strong> Internal Network (isolated lab network)</li>
+</ul>
+    <img src="screenshots/Immagine1.png" alt="activedirectory-setup" style="max-width:60%; border:1px solid #ccc; margin:10px 0;">
+
+    <img src="screenshots/Immagine2.png" alt="activedirectory-setup" style="max-width:60%; border:1px solid #ccc; margin:10px 0;">
+
+<p>To configure the static IP on the internal network adapter:</p>
+<ul>
+    <li>→ Left-click on the Network icon in the bottom right corner</li>
+    <img src="screenshots/Immagine3.png" alt="activedirectory-setup" style="max-width:60%; border:1px solid #ccc; margin:10px 0;">
+
+    <li>→ Network & Internet settings</li>
+    <li>→ Change adapter options</li>
+    <li>→ Right-click on <strong>Internal Network</strong></li>
+    <li>→ Properties</li>
+    <li>→ Double-click on <strong>Internet Protocol Version 4 (TCP/IPv4)</strong></li>
+    <li>→ Assign the following settings:
+        <ul>
+            <li><strong>IP Address:</strong> 172.16.0.1</li>
+            <li><strong>Subnet Mask:</strong> 255.255.255.0</li>
+            <li><strong>Preferred DNS Server:</strong> 172.16.0.1</li>
+        </ul>
+    </li>
+       <img src="screenshots/Immagine4.png" alt="activedirectory-setup" style="max-width:60%; border:1px solid #ccc; margin:10px 0;">
+
+</ul>
+
+<p><em>Internal network isolated for the domain, external network used only for Internet and updates.</em></p>
+
+<!-- ==================== PHASE 2 ==================== -->
+ <br>
+<h3>2. Installing Active Directory Domain Services</h3>
+<!-- English: 2. Installing Active Directory Domain Services -->
+
+<p>From Server Manager:</p>
+<ul>
+    <li>→ Add roles and features</li>
+    <img src="screenshots/Immagine5.png" alt="activedirectory-setup" style="max-width:60%; border:1px solid #ccc; margin:10px 0;">
+
+    <li>→ Next</li>
+    <li>→ Next</li>
+    <li>→ Next</li>
+    <li>→ Select <strong>Active Directory Domain Services</strong></li>
+      <img src="screenshots/Immagine6.png" alt="activedirectory-setup" style="max-width:60%; border:1px solid #ccc; margin:10px 0;">
+
+    <li>→ Next (until the Install button appears)</li>
+    <li>→ Install</li>
+    <li>→ Close</li>
+</ul>
+
+<p>At this point the Active Directory software is installed, but the domain has not been created yet.</p>
+ <br>
+
+<!-- ==================== PHASE 3 ==================== -->
+<h3>3. Promoting the Server to Domain Controller</h3>
+<!-- English: 3. Promoting the Server to Domain Controller -->
+
+<ul>
+    <li>→ Click the notification flag in the top right</li>
+       <img src="screenshots/Immagine7.png" alt="activedirectory-setup" style="max-width:60%; border:1px solid #ccc; margin:10px 0;">
+
+    <li>→ Promote this server to a domain controller</li>
+        <img src="screenshots/Immagine8.png" alt="activedirectory-setup" style="max-width:60%; border:1px solid #ccc; margin:10px 0;">
+
+    <li>→ Add a new forest</li>
+	
+    <li>→ Enter the domain name: <strong>mydomain.com</strong></li>
+    <img src="screenshots/Immagine9.png" alt="activedirectory-setup" style="max-width:60%; border:1px solid #ccc; margin:10px 0;">
+
+    <li>→ Next</li>
+    <li>→ Set the DSRM password (example: <code>Password1!</code>)</li>
+    
+    <li>→ Next</li>
+    <img src="screenshots/Immagine10.png" alt="activedirectory-setup" style="max-width:60%; border:1px solid #ccc; margin:10px 0;">
+
+    <li>→ Next (continue until Install)</li>
+    <li>→ Install</li>
+    <img src="screenshots/Immagine11.png" alt="activedirectory-setup" style="max-width:60%; border:1px solid #ccc; margin:10px 0;">
+
+</ul>
+
+<p>At the end of the installation an alert appears and the server reboots automatically.</p>
+    <img src="screenshots/Immagine12.png" alt="activedirectory-setup" style="max-width:60%; border:1px solid #ccc; margin:10px 0;">
+
+
+<p>After the reboot, log in using:</p>
+<ul>
+    <li><strong>Username:</strong> MYDOMAIN\Administrator</li>
+    <li><strong>Password:</strong> the local Administrator password set before the promotion (in this case <code>changeme</code>)</li>
+</ul>
+
+
+    <img src="screenshots/Immagine13.png" alt="activedirectory-setup" style="max-width:60%; border:1px solid #ccc; margin:10px 0;">
+ <br>
+
+<!-- ==================== PHASE 4 ==================== -->
+<h3>4. Installing and Configuring RAS/NAT</h3>
+<!-- English: 4. Installing and Configuring RAS/NAT -->
+
+<p>RAS/NAT (Routing and Remote Access + Network Address Translation) allows the Domain Controller to act as a router between the external and internal networks, giving Internet access to the clients while keeping them isolated.</p>
+
+<ul>
+    <li>→ Add roles and features</li>
+        <img src="screenshots/Immagine14.png" alt="activedirectory-setup" style="max-width:60%; border:1px solid #ccc; margin:10px 0;">
+
+    <li>→ Next (3 times)</li>
+    <li>→ Select <strong>Remote Access</strong></li>
+        <img src="screenshots/Immagine15.png" alt="activedirectory-setup" style="max-width:60%; border:1px solid #ccc; margin:10px 0;">
+
+    <li>→ Next (3 times)</li>
+    <li>→ Select <strong>Routing</strong></li>
+      <img src="screenshots/Immagine16.png" alt="activedirectory-setup" style="max-width:60%; border:1px solid #ccc; margin:10px 0;">
+
+    <li>→ Add Features</li>
+    <li>→ Next (3 times)</li>
+    <li>→ Install</li>
+    <li>→ Close</li>
+</ul>
+
+<p>Configuration:</p>
+<ul>
+    <li>→ Tools</li>
+        <img src="screenshots/Immagine17.png" alt="activedirectory-setup" style="max-width:60%; border:1px solid #ccc; margin:10px 0;">
+
+    <li>→ Routing and Remote Access</li>
+        <img src="screenshots/Immagine18.png" alt="activedirectory-setup" style="max-width:60%; border:1px solid #ccc; margin:10px 0;">
+
+    <li>→ Right-click on the server → Configure and Enable Routing and Remote Access</li>
+        <img src="screenshots/Immagine19.png" alt="activedirectory-setup" style="max-width:60%; border:1px solid #ccc; margin:10px 0;">
+
+    <li>→ Next</li>
+    <li>→ Network Address Translation (NAT)</li>
+    <li>→ Next</li>
+        <img src="screenshots/Immagine20.png" alt="activedirectory-setup" style="max-width:60%; border:1px solid #ccc; margin:10px 0;">
+
+    <li>→ Select the external (Internet) network adapter</li>
+    <li>→ Next</li>
+    <li>→ Finish</li>
+</ul>
+ <br>
+
+<!-- ==================== PHASE 5 ==================== -->
+<h3>5. Installing and Configuring the DHCP Server</h3>
+<!-- English: 5. Installing and Configuring the DHCP Server -->
+
+<ul>
+    <li>→ Add roles and features</li>
+    <li>→ Next (3 times)</li>
+    <li>→ Select <strong>Server DHCP</strong></li>
+    <img src="screenshots/Immagine21.png" alt="activedirectory-setup" style="max-width:60%; border:1px solid #ccc; margin:10px 0;">
+    <li>→ Add Features</li>
+    <li>→ Next</li>
+    <li>→ Install</li>
+    <li>→ Close</li>
+</ul>
+
+<p>DHCP Configuration:</p>
+<ul>
+    <li>→ Tools → DHCP</li>
+    <img src="screenshots/Immagine22.png" alt="activedirectory-setup" style="max-width:60%; border:1px solid #ccc; margin:10px 0;">
+    <li>→ Right-click on IPv4 → New Scope</li>
+    <img src="screenshots/Immagine23.png" alt="activedirectory-setup" style="max-width:60%; border:1px solid #ccc; margin:10px 0;">
+    <li>→ Next</li>
+    <li>→ Enter a name for the scope</li>
+    <img src="screenshots/Immagine24.png" alt="activedirectory-setup" style="max-width:60%; border:1px solid #ccc; margin:10px 0;">
+    <li>→ Next</li>
+    <li>→ Configure the IP range and subnet mask</li>
+    <img src="screenshots/Immagine25.png" alt="activedirectory-setup" style="max-width:60%; border:1px solid #ccc; margin:10px 0;">
+    <li>→ Next (3 times)</li>
+    <li>→ Enter the Domain Controller IP address as DNS server</li>
+    <img src="screenshots/Immagine26.png" alt="activedirectory-setup" style="max-width:60%; border:1px solid #ccc; margin:10px 0;">
+    <li>→ Add</li>
+    <li>→ Next (3 times)</li>
+    <li>→ Finish</li>
+    <li>→ Right-click on the server → Authorize</li>
+    <img src="screenshots/Immagine27.png" alt="activedirectory-setup" style="max-width:60%; border:1px solid #ccc; margin:10px 0;">
+</ul>
+ <br>
+
+<!-- ==================== PHASE 6 ==================== -->
+<h3>6. Creating Domain Users</h3>
+<!-- English: 6. Creating Domain Users -->
+
+<ul>
+    <li>→ Start → Active Directory Users and Computers</li>
+    <img src="screenshots/Immagine28.png" alt="activedirectory-setup" style="max-width:60%; border:1px solid #ccc; margin:10px 0;">
+    <li>→ Right-click on Users → New → User</li>
+    <img src="screenshots/Immagine29.png" alt="activedirectory-setup" style="max-width:60%; border:1px solid #ccc; margin:10px 0;">
+    <li>→ Fill in First name, Last name and User logon name</li>
+    <img src="screenshots/Immagine30.png" alt="activedirectory-setup" style="max-width:60%; border:1px solid #ccc; margin:10px 0;">
+    <li>→ Next</li>
+    <li>→ Set the password (example: <code>Password1!</code>)</li>
+    <li>→ Next → Finish</li>
+</ul>
+<p>Now Marco Rossi is listed among the users in Active Directory.</p>
+    <img src="screenshots/Immagine31.png" alt="activedirectory-setup" style="max-width:60%; border:1px solid #ccc; margin:10px 0;">
+<p>Repeat the process for every user you want to create.</p>
+ <br>
+
+<!-- ==================== PHASE 7 ==================== -->
+<h3>7. Configuring the Windows 10 Client and Joining the Domain</h3>
+<!-- English: 7. Configuring the Windows 10 Client and Joining the Domain -->
+
+<p><strong>Network configuration in VirtualBox:</strong></p>
+<ul>
+    <li>→ Select the Windows 10 Pro virtual machine</li>
+    <li>→ Settings → Network</li>
+    <li>→ Set Adapter to <strong>Internal Network</strong> (same as the Domain Controller)</li>
+    <img src="screenshots/Immagine32.png" alt="activedirectory-setup" style="max-width:60%; border:1px solid #ccc; margin:10px 0;">
+    <li>→ OK</li>
+</ul>
+
+<p><strong>Verify Internet connectivity:</strong></p>
+<ul>
+    <li>→ Win + R → <code>cmd</code></li>
+    <li>→ <code>ping 8.8.8.8</code></li>
+    <img src="screenshots/Immagine33.png" alt="activedirectory-setup" style="max-width:60%; border:1px solid #ccc; margin:10px 0;">
+</ul>
+
+<p><strong>Check the assigned IP address:</strong></p>
+<ul>
+    <li>→ <code>ipconfig</code></li>
+    <img src="screenshots/Immagine34.png" alt="activedirectory-setup" style="max-width:60%; border:1px solid #ccc; margin:10px 0;">
+</ul>
+
+<p><strong>Rename the PC and join the domain:</strong></p>
+<ul>
+    <li>→ Win → search “Name” → View your PC name</li>
+    <img src="screenshots/Immagine35.png" alt="activedirectory-setup" style="max-width:60%; border:1px solid #ccc; margin:10px 0;">
+    <li>→ Rename this PC (advanced)</li>
+    <li>→ Change</li>
+    <img src="screenshots/Immagine36.png" alt="activedirectory-setup" style="max-width:60%; border:1px solid #ccc; margin:10px 0;">
+    <li>→ Enter the computer name (example: <code>Client1</code>)</li>
+    <li>→ Select Domain and enter <strong>mydomain.com</strong></li>
+    <img src="screenshots/Immagine37.png" alt="activedirectory-setup" style="max-width:60%; border:1px solid #ccc; margin:10px 0;">
+    <li>→ Authenticate with a domain account that has join permissions (e.g. Administrator)</li>
+    <li>→ OK</li>
+    <img src="screenshots/Immagine38.png" alt="activedirectory-setup" style="max-width:60%; border:1px solid #ccc; margin:10px 0;">
+    <li>→ Restart the computer</li>
+</ul>
+
+<p><strong>Log in with a domain user:</strong></p>
+<ul>
+    <li>→ Log in with one of the previously created domain users</li>
+    <img src="screenshots/Immagine39.png" alt="activedirectory-setup" style="max-width:60%; border:1px solid #ccc; margin:10px 0;">
+    <li>→ Change the password when prompted (example: <code>Password123!</code>)</li>
+    <img src="screenshots/Immagine40.png" alt="activedirectory-setup" style="max-width:60%; border:1px solid #ccc; margin:10px 0;">
+    <img src="screenshots/Immagine41.png" alt="activedirectory-setup" style="max-width:60%; border:1px solid #ccc; margin:10px 0;">
+</ul>
+
+<p><strong>Final verification:</strong></p>
+    <img src="screenshots/Immagine42.png" alt="activedirectory-setup" style="max-width:60%; border:1px solid #ccc; margin:10px 0;">
+      <p><a href="../../index.html">← Back to Home</a></p>
+</main>
+</body>

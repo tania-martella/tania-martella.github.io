@@ -1,0 +1,693 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Setup – Wazuh SIEM Server & Windows/Linux Endpoints</title>
+    <link rel="stylesheet" href="../../style.css">
+</head>
+
+<body>
+
+<header>
+    <h1>Setup – Wazuh SIEM Server & Endpoint Integration</h1>
+
+    <section>
+        <h2>Lab Environment</h2>
+        <ul>
+            <li><strong>SIEM Platform:</strong> Wazuh 4.14</li>
+            <li><strong>SIEM Server:</strong> Ubuntu 24.04 LTS</li>
+            <li><strong>Server Resources:</strong> 4 GB RAM / 2 CPUs</li>
+            <li><strong>Virtualization:</strong> Oracle VirtualBox</li>
+            <li><strong>Linux Endpoint:</strong> Ubuntu 24.04 LTS</li>
+            <li><strong>Windows Endpoint:</strong> Windows 10 Home (21H1)</li>
+        </ul>
+    </section>
+</header>
+
+<main>
+
+    <p class="subtitle lab-title">
+        Lab 1: Wazuh SIEM Deployment and Endpoint Integration
+    </p>
+
+    <section>
+        <h2>Objective</h2>
+        <p>
+            This lab demonstrates the deployment and initial configuration of
+            a Wazuh SIEM environment. The project includes the installation of
+            the central Wazuh components on an Ubuntu server and the integration
+            of Linux and Windows endpoints.
+        </p>
+
+        <p>
+            Wazuh is an open-source security platform that provides capabilities
+            such as log analysis, intrusion detection, vulnerability detection
+            and file integrity monitoring. The objective is to establish a
+            centralized environment for collecting and analysing security
+            data from multiple endpoints.
+        </p>
+    </section>
+
+
+    <!-- ==================== PHASE 1 ==================== -->
+
+    <br>
+    <h3>1. Preparing the Wazuh SIEM Server</h3>
+
+    <p>
+        The first step is to create a virtual machine that will host the
+        central Wazuh components.
+    </p>
+
+    <p>
+        I created an Ubuntu Server 24.04 LTS virtual machine in VirtualBox,
+        allocating the following resources:
+    </p>
+
+    <ul>
+        <li><strong>RAM:</strong> 4 GB</li>
+        <li><strong>Processors:</strong> 2 CPUs</li>
+    </ul>
+
+    <p>
+        This machine will act as the central SIEM server, hosting the Wazuh
+        manager, the web dashboard and the other required services.
+        It will also receive security data reported by the connected agents.
+    </p>
+
+    <!-- IMAGE 1: Ubuntu 24.04 virtual machine configuration in VirtualBox -->
+
+
+    <br>
+
+    <!-- ==================== PHASE 2 ==================== -->
+
+    <h3>2. Installing the Wazuh Central Components</h3>
+
+    <p>
+        To install Wazuh, I followed the official installation documentation:
+    </p>
+
+    <p>
+        <a href="https://documentation.wazuh.com/current/installation-guide/wazuh-server/installation-assistant.html"
+           target="_blank" rel="noopener noreferrer">
+            Wazuh – Installation Assistant Documentation
+        </a>
+    </p>
+
+    <p>
+        From the Ubuntu server terminal, I downloaded and executed the
+        installation assistant using the following command:
+    </p>
+
+    <pre><code>curl -sO https://packages.wazuh.com/4.14/wazuh-install.sh &amp;&amp; sudo bash ./wazuh-install.sh -a</code></pre>
+
+    <p>
+        The <code>-a</code> option performs an all-in-one installation,
+        deploying the Wazuh central components, including the manager,
+        indexer and dashboard.
+    </p>
+
+    <!-- IMAGE 2: Wazuh installation command and terminal output -->
+          <img src="screenshots/Immagine1.png" alt="ifconfig on Kali Linux" style="max-width:50%; border:1px solid #ccc; margin:10px 0;">
+
+
+    <p>
+        Once the installation is complete, the terminal displays the
+        information required to access the web interface:
+    </p>
+
+    <ul>
+        <li><strong>Dashboard URL:</strong> HTTPS address using the server IP and port 443</li>
+        <li><strong>Username:</strong> admin</li>
+        <li><strong>Password:</strong> Generated during installation</li>
+    </ul>
+
+    <p>
+        The dashboard can be accessed by replacing
+        <code>&lt;wazuh-dashboard-ip&gt;</code> with the server's IP address.
+        If the address does not work, <code>https://localhost</code> can
+        also be used from the server itself.
+    </p>
+
+    <p>
+        Since the installation may use a self-signed certificate, the browser
+        can display a security warning. In this case, the connection can be
+        continued through the browser's advanced options when accessing the
+        local lab environment.
+    </p>
+
+    <br>
+
+    <!-- ==================== PHASE 3 ==================== -->
+
+    <h3>3. Accessing the Wazuh Dashboard</h3>
+
+    <p>
+        After opening the dashboard URL, I entered the administrator
+        credentials generated during installation.
+    </p>
+
+    <!-- IMAGE 3: Wazuh dashboard login page -->
+           <img src="screenshots/Immagine2.png" alt="ifconfig on Kali Linux" style="max-width:50%; border:1px solid #ccc; margin:10px 0;">
+
+
+    <p>
+        After a short initialization period, the Wazuh dashboard becomes
+        available. This interface provides centralized access to the
+        platform's monitoring, security analysis and management features.
+    </p>
+
+    <!-- IMAGE 4: Main Wazuh dashboard after successful login -->
+       <img src="screenshots/Immagine3.png" alt="ifconfig on Kali Linux" style="max-width:50%; border:1px solid #ccc; margin:10px 0;">
+
+    <br>
+
+    <!-- ==================== PHASE 4 ==================== -->
+
+    <h3>4. Deploying the Ubuntu Endpoint Agent</h3>
+
+    <p>
+        With the SIEM server running, the next step is to connect a Linux
+        endpoint so that it can report security data to the central platform.
+    </p>
+
+    <p>
+        From the Wazuh dashboard, I selected <strong>Deploy new agent</strong>
+        to configure a new Ubuntu agent.
+    </p>
+
+    <p>
+        In the deployment configuration, I selected the appropriate
+        installation package:
+    </p>
+
+    <ul>
+        <li><strong>Operating System:</strong> Linux</li>
+        <li><strong>Package:</strong> DEB</li>
+        <li><strong>Architecture:</strong> AMD64</li>
+        <li><strong>Server Address:</strong> Wazuh server IP address</li>
+        <li><strong>Agent Name:</strong> UbuntuUser</li>
+    </ul>
+
+    <!-- IMAGE 5: Ubuntu agent deployment configuration in Wazuh -->
+       <img src="screenshots/Immagine4.png" alt="ifconfig on Kali Linux" style="max-width:50%; border:1px solid #ccc; margin:10px 0;">
+       <img src="screenshots/Immagine5.png" alt="ifconfig on Kali Linux" style="max-width:50%; border:1px solid #ccc; margin:10px 0;">
+
+    <p>
+        After entering the required information, Wazuh generates an
+        installation command for the selected endpoint.
+    </p>
+
+    <!-- IMAGE 6: Generated Ubuntu agent installation command -->
+       <img src="screenshots/Immagine6.png" alt="ifconfig on Kali Linux" style="max-width:50%; border:1px solid #ccc; margin:10px 0;">
+
+    <p>
+On the Ubuntu client virtual machine, I opened the terminal and used the "sudo su" command to obtain root privileges.
+
+    </p>
+
+        <p>
+        I then executed the installation command generated by the Wazuh
+        dashboard.
+    </p>
+
+    <!-- IMAGE 7: Ubuntu terminal showing agent installation -->
+       <img src="screenshots/Immagine7.png" alt="ifconfig on Kali Linux" style="max-width:50%; border:1px solid #ccc; margin:10px 0;">
+
+    <p>
+        Once the installation process was completed, I returned to the
+        Wazuh dashboard to verify the agent connection.
+    </p>
+
+    <p>
+        Under <strong>Agents by Status</strong>, the newly connected endpoint
+        appeared with an <strong>Active</strong> status.
+    </p>
+
+    <ul>
+        <li><strong>Agent Name:</strong> UbuntuUser</li>
+        <li><strong>IP Address:</strong> 10.172.247.249</li>
+        <li><strong>Operating System:</strong> Ubuntu 24.04.5 LTS</li>
+    </ul>
+
+    <!-- IMAGE 8: Ubuntu agent listed as Active in Wazuh -->
+       <img src="screenshots/Immagine8.png" alt="ifconfig on Kali Linux" style="max-width:50%; border:1px solid #ccc; margin:10px 0;">
+
+    <p>
+        Selecting the agent provides access to additional information about
+        its configuration and security status.
+    </p>
+
+    <!-- IMAGE 9: Ubuntu agent details page -->
+       <img src="screenshots/Immagine9.png" alt="ifconfig on Kali Linux" style="max-width:50%; border:1px solid #ccc; margin:10px 0;">
+
+    <br>
+
+    <!-- ==================== PHASE 5 ==================== -->
+
+    <h3>5. Exploring Ubuntu Security Information</h3>
+
+    <p>
+        After connecting the Ubuntu endpoint, I explored some of the security
+        information collected and presented by Wazuh.
+    </p>
+
+    <p>
+        The Vulnerability Detection feature was already enabled and displayed
+        vulnerabilities identified on the monitored system.
+    </p>
+
+    <!-- IMAGE 10: Vulnerability Detection information for Ubuntu -->
+       <img src="screenshots/Immagine10.png" alt="ifconfig on Kali Linux" style="max-width:50%; border:1px solid #ccc; margin:10px 0;">
+
+    <p>
+        The dashboard also provides compliance-related information, allowing
+        administrators to review security configuration and compliance data.
+    </p>
+
+    <!-- IMAGE 11: Ubuntu compliance information -->
+       <img src="screenshots/Immagine11.png" alt="ifconfig on Kali Linux" style="max-width:50%; border:1px solid #ccc; margin:10px 0;">
+
+    <p>
+        Another useful feature is the integration with the
+        <strong>MITRE ATT&amp;CK framework</strong>, which categorizes
+        observed activity according to known adversary tactics and techniques.
+    </p>
+
+    <!-- IMAGE 12: MITRE ATT&CK dashboard -->
+       <img src="screenshots/Immagine12.png" alt="ifconfig on Kali Linux" style="max-width:50%; border:1px solid #ccc; margin:10px 0;">
+
+    <p>
+        By selecting a category such as <strong>Defense Evasion</strong>,
+        it is possible to inspect the events associated with that tactic.
+    </p>
+
+    <!-- IMAGE 13: MITRE ATT&CK Defense Evasion events -->
+       <img src="screenshots/Immagine13.png" alt="ifconfig on Kali Linux" style="max-width:50%; border:1px solid #ccc; margin:10px 0;">
+
+    <br>
+
+    <!-- ==================== PHASE 6 ==================== -->
+
+    <h3>6. Generating and Analysing Linux Endpoint Activity</h3>
+
+    <p>
+        To verify that the Ubuntu agent was reporting system activity,
+        I executed a few basic commands directly on the endpoint.
+    </p>
+
+    <p>
+        First, I opened the terminal and obtained root privileges.
+        I then executed the following commands:
+    </p>
+
+    <pre><code>sudo su
+whoami
+ls -la /home/vboxuser</code></pre>
+
+    <p>
+        These commands were used to verify the current user context
+        and display the contents of the user's home directory.
+    </p>
+
+    <!-- IMAGE 14: Ubuntu terminal showing the executed commands -->
+       <img src="screenshots/Immagine14.png" alt="ifconfig on Kali Linux" style="max-width:50%; border:1px solid #ccc; margin:10px 0;">
+
+    <p>
+        Returning to the Wazuh dashboard, I inspected the collected
+        security events. The activity counters in the MITRE ATT&amp;CK
+        section had increased.
+    </p>
+
+    <!-- IMAGE 15: Updated MITRE ATT&CK activity after command execution -->
+       <img src="screenshots/Immagine15.png" alt="ifconfig on Kali Linux" style="max-width:50%; border:1px solid #ccc; margin:10px 0;">
+
+    <p>
+        By opening the <strong>Defense Evasion</strong> category, I could
+        inspect an event associated with the privilege escalation from
+        a regular user to root.
+    </p>
+
+    <!-- IMAGE 16: Recorded privilege-related event in Wazuh -->
+       <img src="screenshots/Immagine16.png" alt="ifconfig on Kali Linux" style="max-width:50%; border:1px solid #ccc; margin:10px 0;">
+
+    <p>
+        The <strong>Discover</strong> section also provides access to
+        the collected log records, allowing further inspection and analysis.
+    </p>
+
+    <!-- IMAGE 17: Wazuh Discover section displaying collected logs -->
+       <img src="screenshots/Immagine17.png" alt="ifconfig on Kali Linux" style="max-width:50%; border:1px solid #ccc; margin:10px 0;">
+    <br>
+
+    <!-- ==================== PHASE 7 ==================== -->
+
+    <h3>7. Deploying the Windows Endpoint Agent</h3>
+
+    <p>
+        After successfully integrating the Ubuntu endpoint, I proceeded
+        with the configuration of a Windows 10 endpoint.
+    </p>
+
+    <p>
+        From the Wazuh dashboard, I selected the active agent count and
+        opened the <strong>Deploy new agent</strong> section.
+    </p>
+
+    <!-- IMAGE 18: Agent status page before adding the Windows endpoint -->
+       <img src="screenshots/Immagine18.png" alt="ifconfig on Kali Linux" style="max-width:50%; border:1px solid #ccc; margin:10px 0;">
+
+    <p>
+        I selected Windows as the target operating system and configured
+        the agent deployment parameters.
+    </p>
+
+    <!-- IMAGE 19: Windows agent package selection -->
+       <img src="screenshots/Immagine19.png" alt="ifconfig on Kali Linux" style="max-width:50%; border:1px solid #ccc; margin:10px 0;">
+
+    <p>
+        I assigned the agent the name <strong>WindowsHost</strong>.
+    </p>
+
+    <!-- IMAGE 20: Windows agent name configuration -->
+       <img src="screenshots/Immagine20.png" alt="ifconfig on Kali Linux" style="max-width:50%; border:1px solid #ccc; margin:10px 0;">
+
+    <p>
+        Wazuh then generated the installation command required to deploy
+        the agent on the Windows 10 machine.
+    </p>
+
+    <!-- IMAGE 21: Generated Windows agent installation command -->
+       <img src="screenshots/Immagine21.png" alt="ifconfig on Kali Linux" style="max-width:50%; border:1px solid #ccc; margin:10px 0;">
+
+    <p>
+        Before executing the command in PowerShell, I verified that the
+        Wazuh server address was correctly set to the server's IP address.
+        I then copied and executed the command on the Windows 10 endpoint.
+    </p>
+
+    <p>
+        After completing the installation, I executed the command provided
+        by Wazuh to start the agent service.
+    </p>
+
+    <!-- IMAGE 23: PowerShell command used to start the Windows agent -->
+       <img src="screenshots/Immagine22.png" alt="ifconfig on Kali Linux" style="max-width:50%; border:1px solid #ccc; margin:10px 0;">
+       <img src="screenshots/Immagine23.png" alt="ifconfig on Kali Linux" style="max-width:50%; border:1px solid #ccc; margin:10px 0;">
+
+    <p>
+        Finally, I refreshed the Wazuh dashboard and verified that the
+        Windows endpoint had successfully connected to the SIEM server.
+    </p>
+
+    <!-- Insert Immagine24.png here -->
+
+    <br>
+
+    <!-- ==================== PHASE 8 ==================== -->
+
+    <h3>8. Exploring Windows Software Inventory</h3>
+
+    <p>
+        Once the Windows agent was active, I explored the
+        <strong>IT Hygiene</strong> section to inspect the software
+        installed on the endpoint.
+    </p>
+
+    <p>
+        From the main menu, I navigated to:
+    </p>
+
+    <ul>
+        <li><strong>Security Operations</strong></li>
+        <li><strong>IT Hygiene</strong></li>
+        <li><strong>Software</strong></li>
+        <li><strong>Packages</strong></li>
+    </ul>
+
+    <!-- IMAGE 25: Wazuh navigation menu and IT Hygiene section -->
+       <img src="screenshots/Immagine24.png" alt="ifconfig on Kali Linux" style="max-width:50%; border:1px solid #ccc; margin:10px 0;">
+       <br>
+       <img src="screenshots/Immagine25.png" alt="ifconfig on Kali Linux" style="max-width:50%; border:1px solid #ccc; margin:10px 0;">
+
+    <p>
+        The software inventory provides information about installed
+        applications and their versions. This information can help
+        administrators identify outdated software and review the
+        endpoint's software configuration.
+    </p>
+
+    <!-- IMAGE 26: Windows installed software inventory -->
+       <img src="screenshots/Immagine26.png" alt="ifconfig on Kali Linux" style="max-width:50%; border:1px solid #ccc; margin:10px 0;">
+
+    <p>
+        This section can also be used to verify whether changes to the
+        software inventory are reflected in Wazuh after applications
+        are installed, updated or removed.
+    </p>
+
+    <br>
+
+    <!-- ==================== PHASE 9 ==================== -->
+
+    <h3>9. Reviewing Vulnerability Detection Results</h3>
+
+    <p>
+        To investigate potential software vulnerabilities, I opened
+        the <strong>Vulnerability Detection</strong> section under
+        <strong>Threat Intelligence</strong>.
+    </p>
+
+    <!-- IMAGE 28: Wazuh Vulnerability Detection navigation and interface -->
+       <img src="screenshots/Immagine28.png" alt="ifconfig on Kali Linux" style="max-width:50%; border:1px solid #ccc; margin:10px 0;">
+
+    <p>
+        The vulnerability inventory displays identified vulnerabilities,
+        affected software versions, their associated CVE identifiers
+        and severity levels.
+    </p>
+
+    <!-- IMAGE 29: Vulnerability Detection results and CVE information -->
+       <img src="screenshots/Immagine29.png" alt="ifconfig on Kali Linux" style="max-width:50%; border:1px solid #ccc; margin:10px 0;">
+
+    <p>
+        By selecting a specific vulnerability in the inventory,
+        it is possible to access additional information, including
+        its description and technical details.
+    </p>
+
+    <!-- IMAGE 30: Detailed vulnerability information -->
+       <img src="screenshots/Immagine30.png" alt="ifconfig on Kali Linux" style="max-width:50%; border:1px solid #ccc; margin:10px 0;">
+
+    <br>
+
+    <!-- ==================== PHASE 10 ==================== -->
+
+    <h3>10. Simulating Windows Security Events – User Account Creation</h3>
+
+    <p>
+        To test Windows security event collection, I simulated a common
+        administrative activity: creating a new local user account.
+    </p>
+
+    <p>
+        On the Windows 10 endpoint, I opened PowerShell and executed:
+    </p>
+
+    <pre><code>New-LocalUser -Name "SOC_TestUser" -Password (Read-Host -AsSecureString "Enter a password") -FullName "SOC Test User" -Description "Account created for Wazuh security lab"</code></pre>
+       <img src="screenshots/Immagine31.png" alt="ifconfig on Kali Linux" style="max-width:50%; border:1px solid #ccc; margin:10px 0;">
+
+    <p>
+        Next, I opened the Windows Event Viewer to verify that the
+        account creation had been recorded:
+    </p>
+
+    <ul>
+        <li>Press <strong>Win + R</strong>.</li>
+        <li>Enter <code>eventvwr.msc</code> and press Enter.</li>
+        <li>Expand <strong>Windows Logs</strong>.</li>
+        <li>Select <strong>Security</strong>.</li>
+        <li>Locate and open event ID <strong>4720</strong>.</li>
+    </ul>
+
+    <p>
+        Event ID 4720 indicates that a user account has been created.
+    </p>
+
+       <img src="screenshots/Immagine32.png" alt="ifconfig on Kali Linux" style="max-width:50%; border:1px solid #ccc; margin:10px 0;">
+    <!-- Insert Immagine32.png here -->
+
+    <br>
+
+    <!-- ==================== PHASE 11 ==================== -->
+
+    <h3>11. Simulating Failed Windows Logon Attempts</h3>
+
+    <p>
+        The next test involved simulating failed authentication attempts,
+        an activity that may occur during unauthorized access attempts.
+    </p>
+
+    <p>
+        I signed out of the current account and attempted to log in
+        three times using an incorrect password. I then signed in again
+        using the correct credentials.
+    </p>
+
+    <p>
+        To verify that Windows had recorded the failed logons, I returned
+        to Event Viewer and inspected the Security log.
+    </p>
+
+    <p>
+        I filtered the events using ID <strong>4625</strong>, which
+        identifies failed logon attempts.
+    </p>
+
+    <!-- IMAGE 33: Event Viewer filtered by Event ID 4625 -->
+       <img src="screenshots/Immagine33.png" alt="ifconfig on Kali Linux" style="max-width:50%; border:1px solid #ccc; margin:10px 0;">
+<br>
+    <!-- IMAGE 34: Details of a failed Windows logon event -->
+       <img src="screenshots/Immagine34.png" alt="ifconfig on Kali Linux" style="max-width:50%; border:1px solid #ccc; margin:10px 0;">
+
+    <br>
+
+    <!-- ==================== PHASE 12 ==================== -->
+
+    <h3>12. Configuring File Integrity Monitoring (FIM)</h3>
+
+    <p>
+        The final part of this lab focuses on File Integrity Monitoring
+        (FIM), a Wazuh feature designed to detect changes to monitored
+        files and directories.
+    </p>
+
+    <p>
+        First, I created a dedicated directory for the test on the
+        Windows 10 endpoint:
+    </p>
+
+    <pre><code>New-Item -Path "C:\SOCLab" -ItemType Directory -Force</code></pre>
+       <img src="screenshots/Immagine35.png" alt="ifconfig on Kali Linux" style="max-width:50%; border:1px solid #ccc; margin:10px 0;">
+
+    <p>
+        I then created a test file inside the directory:
+    </p>
+
+    <pre><code>Set-Content -Path "C:\SOCLab\security-test.txt" -Value "Initial SOC lab file"</code></pre>
+
+    <p>
+        To enable monitoring, I opened the Windows Wazuh agent
+        configuration file using PowerShell:
+    </p>
+
+    <pre><code>notepad.exe "C:\Program Files (x86)\ossec-agent\ossec.conf"</code></pre>
+
+    <p>
+        Inside the <code>&lt;syscheck&gt;</code> section, I added
+        the following configuration line:
+    </p>
+
+    <pre><code>&lt;directories realtime="yes" check_all="yes"&gt;C:\SOCLab&lt;/directories&gt;</code></pre>
+
+    <p>
+        This configuration instructs the agent to monitor the
+        <code>C:\SOCLab</code> directory in real time and check
+        the monitored files for changes.
+    </p>
+
+       <img src="screenshots/Immagine36.png" alt="ifconfig on Kali Linux" style="max-width:50%; border:1px solid #ccc; margin:10px 0;">
+    <!-- Insert Immagine36.png here -->
+
+    <p>
+        After saving the configuration file, I restarted the Wazuh
+        agent service to apply the changes:
+    </p>
+
+    <pre><code>Restart-Service WazuhSvc</code></pre>
+
+    <p>
+        With monitoring enabled, I modified the test file by adding
+        a new line:
+    </p>
+
+    <pre><code>Add-Content -Path "C:\SOCLab\security-test.txt" -Value "Modification performed during SOC simulation"</code></pre>
+
+    <p>
+        I then used the following command to verify the updated file content:
+    </p>
+
+    <pre><code>Get-Content -Path "C:\SOCLab\security-test.txt"</code></pre>
+
+    <!-- IMAGE 35: PowerShell showing the modified test file content -->
+    <!-- Insert Immagine35.png here -->
+
+    <p>
+        To confirm that the test directory and file were correctly created,
+        I also inspected their contents from PowerShell.
+    </p>
+
+       <img src="screenshots/Immagine37.png" alt="ifconfig on Kali Linux" style="max-width:50%; border:1px solid #ccc; margin:10px 0;">
+    <!-- Insert Immagine37.png here -->
+
+    <p>
+        After confirming the file contents, I performed a further
+        modification to generate a new file integrity event.
+    </p>
+
+    <!-- IMAGE 38: PowerShell  the file modification test -->
+    <!-- Insert Immagine38.png here -->
+       <img src="screenshots/Immagine38.png" alt="ifconfig on Kali Linux" style="max-width:50%; border:1px solid #ccc; margin:10px 0;">
+
+    <p>
+        Finally, I returned to the Wazuh dashboard and navigated to:
+    </p>
+
+    <ul>
+        <li><strong>Endpoint Security</strong></li>
+        <li><strong>File Integrity Monitoring</strong></li>
+        <li><strong>Events</strong></li>
+    </ul>
+
+    <p>
+        The dashboard displayed the file modification event associated
+        with <code>security-test.txt</code>, confirming that the
+        configured FIM monitoring detected the change.
+    </p>
+
+    <!-- IMAGE 39: Wazuh File Integrity Monitoring event showing Modified status -->
+    <!-- Insert Immagine39.png here -->
+       <img src="screenshots/Immagine39.png" alt="ifconfig on Kali Linux" style="max-width:50%; border:1px solid #ccc; margin:10px 0;">
+
+    <br>
+
+    <!-- ==================== CONCLUSION ==================== -->
+
+    <h3>13. Lab Conclusion</h3>
+
+    <p>
+        This lab established a centralized Wazuh SIEM environment and
+        successfully integrated both Ubuntu and Windows endpoints.
+        The configuration provided a foundation for collecting and
+        analysing endpoint security data from different operating systems.
+    </p>
+
+    <p>
+        The practical tests covered agent deployment, endpoint information,
+        software inventory, vulnerability information, Windows security
+        events and File Integrity Monitoring.
+    </p>
+
+    <p>
+        These activities demonstrate the initial setup of a multi-endpoint
+        monitoring environment and provide a foundation for more advanced
+        security monitoring and incident investigation exercises.
+    </p>
+<p><a href="../../index.html">← Back to Home</a></p>
+</main>
+
+</body>
+</html>
